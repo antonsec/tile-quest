@@ -13,12 +13,24 @@
       <h1>Tile Quest<span class="title-dot">.</span></h1>
       <p>A little key. A big adventure.</p>
 
+      <section id="age-view" data-view aria-labelledby="age-title">
+        <h2 id="age-title">Age check</h2>
+        <p>Tile Quest is for players aged 12 and up.</p>
+        <form id="age-form">
+          <label for="player-age">How old are you?</label>
+          <input id="player-age" type="number" min="0" step="1" required />
+          <button type="submit">Continue</button>
+          <p id="age-message" role="status"></p>
+        </form>
+      </section>
+
       <section
         id="menu-view"
         class="menu-buttons"
         data-view
         tabindex="-1"
-        aria-label="Main menu">
+        aria-label="Main menu"
+        hidden>
 
         <button id="play-btn" type="button">▶ Play Game</button>
         <button id="instructions-btn" type="button">How to Play</button>

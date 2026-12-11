@@ -10,6 +10,7 @@ let busy = false;
 
 // begin with level 1 and update this when a level button is clicked
 let selectedLevel = 1;
+let ageConfirmed = false;
 
 // hide every screen except the one requested
 function showView(id) {
@@ -19,6 +20,21 @@ function showView(id) {
   document.querySelector("#menu-btn").hidden = id === "menu-view";
   document.getElementById(id).focus();
 }
+
+// check the age in the browser without saving it
+document.querySelector("#age-form").addEventListener("submit", function (event) {
+  event.preventDefault();
+  const age = document.querySelector("#player-age");
+  if (age.valueAsNumber < 12) {
+    document.querySelector("#age-message").textContent =
+      "You must be at least 12 years old to play.";
+    age.focus();
+    return;
+  }
+  ageConfirmed = true;
+  event.currentTarget.reset();
+  showView("menu-view");
+});
 
 // return to the menu without changing the saved game
 document.querySelector("#menu-btn").addEventListener("click", function () {
@@ -188,7 +204,7 @@ function drawGame() {
 
 // start a fresh run of the selected level, including when restarting
 function startGame() {
-  if (!busy) {
+  if (ageConfirmed && !busy) {
     showView("game-view");
     sendRequest("/api/start", { level: selectedLevel });
   }
