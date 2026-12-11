@@ -141,8 +141,8 @@ function drawGame() {
   document.querySelector("#ice-legend").hidden = game.level !== 5;
   if (game.level === 4) {
     status.textContent = game.gate_open
-      ? "Gate opened! Collect the key and head to the exit."
-      : "Step on the switch to open the gate, or take the upper path.";
+      ? "Both gates are open. Collect the key and head to the exit."
+      : "Step on the switch to open both gates and reach the key.";
   }
 
   // show that the exit is ready once the key has been collected
@@ -165,7 +165,7 @@ function drawGame() {
       wall: "A hedge blocks the way. Try another path!",
       boundary: "That is the edge of the map. Try another direction!",
       locked_exit: "Almost there! Find the key to unlock the exit.",
-      closed_gate: "The gate is closed. Step on the switch or take the upper path.",
+      closed_gate: "Step on the switch to open both gates.",
       completed: "Quest complete! Ready for another try?",
     };
     status.textContent = messages[game.blocked_reason];

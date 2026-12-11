@@ -4,13 +4,12 @@ from flask import Flask, render_template, request
 # create the web application
 app = Flask(__name__)
 
-# each string is one row: . is path, # is hedge, k is key and e is exit
+# each string is one row: . is path, # is hedge, K is key and E is exit
 BOARD = [".#.E",
          "...#",
          "..#K",
          "...."]
 
-# level 2 has a larger map and a longer route to the key
 BOARD_2 = [".....K",
            ".#####",
            ".....#",
@@ -23,8 +22,11 @@ BOARD_3 = [".....#..E",
            "...#####K",
            "........."]
 
-BOARD_4 = [".......",
-           ".S.G.KE"]
+BOARD_4 = ["K..G...",
+           "...G..E",
+           "...####",
+           "...#S..",
+           "......."]
 BOARD_5 = ["##K##",
            "##I##",
            ".IIIE",
