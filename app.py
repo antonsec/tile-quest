@@ -22,11 +22,27 @@ BOARD_3 = [".....#..E",
            "##.....##",
            "...#####K",
            "........."]
+
+BOARD_4 = [".......",
+           ".S.G.KE"]
+BOARD_5 = ["##K##",
+           "##I##",
+           ".IIIE",
+           ".#.##",
+           "....."]
+LEVELS = [1, 2, 3, 4, 5]
+
 # these are the only movement commands the game accepts
-DIRECTIONS = ["up", "down", "left", "right"]
+DIRECTIONS = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
 
 # save completed move counts in this text file
 SCORES_FILE = "data/scores.txt"
+
+
+def score_file(level):
+    if level == 1:
+        return SCORES_FILE
+    return SCORES_FILE.replace(".txt", f"-{level}.txt")
 
 # store active games here, using each game id as the dictionary key
 runs = {}
@@ -51,8 +67,7 @@ def start():
     if type(data.get("level")) is not int:
         return {"error": "Send an integer level."}, 400
     
-    # accept either of the two available levels
-    if data["level"] not in [1, 2, 3]:
+    if data["level"] not in LEVELS:
         return {"error": "Level not found."}, 404
 
     # choose the map and title for the requested level
@@ -67,6 +82,14 @@ def start():
         board = BOARD_3
         title = "Grocery Store"
 
+    elif data["level"] == 4:
+        board = BOARD_4
+        title = "Park Crossing"
+
+    elif data["level"] == 5:
+        board = BOARD_5
+        title = "Ice Crossing"
+
     # number each new game and convert the number to text
     run_id = str(len(runs) + 1)
 
@@ -78,11 +101,13 @@ def start():
         "objective": "Collect the key and reopen the neighborhood walking route.",
         # copy the map so collecting a key only changes this game
         "board": board.copy(),
-        # start at the bottom-left square; counting starts from zero
-        "player": {"row": len(board) - 1, "col": 0},
+        # Ice Crossing starts next to the ice strip
+        "player": {"row": 2 if board is BOARD_5 else len(board) - 1, "col": 0},
         # begin with no moves, no key and no win
         "moves": 0,
         "has_key": False,
+        "gate_open": False,
+        "has_next_level": data["level"] < LEVELS[-1],
         "completed": False,
     }
     # keep the game on the server so later moves can find it
@@ -107,7 +132,7 @@ def move():
     if not isinstance(run_id, str) or not run_id:
         return {"error": "Send a run ID."}, 400
     # reject anything outside the four allowed directions
-    if direction not in DIRECTIONS:
+    if not isinstance(direction, str) or direction not in DIRECTIONS:
         return {"error": "Use up, down, left, or right."}, 400
     # stop if the server cannot find this game
     if run_id not in runs:
@@ -118,19 +143,13 @@ def move():
 
     # calculate the next square without moving the player yet
     # rows increase going down; columns increase going right
-    row = game["player"]["row"]
-    col = game["player"]["col"]
-    if direction == "up":
-        row -= 1
-    elif direction == "down":
-        row += 1
-    elif direction == "left":
-        col -= 1
-    elif direction == "right":
-        col += 1
+    row_step, col_step = DIRECTIONS[direction]
+    row = game["player"]["row"] + row_step
+    col = game["player"]["col"] + col_step
     board = game["board"]
     # none means that no rule has blocked this move yet
     game["blocked_reason"] = None
+    game["slide_distance"] = 0
 
     # check each rule before accepting the move
     # a finished game cannot move or save its score again
@@ -145,23 +164,37 @@ def move():
     # the exit stays locked until the player has the key
     elif board[row][col] == "E" and not game["has_key"]:
         game["blocked_reason"] = "locked_exit"
+    elif board[row][col] == "G" and not game["gate_open"]:
+        game["blocked_reason"] = "closed_gate"
     else:
-        # the move is allowed, so update the player and count it
         tile = board[row][col]
+        distance = 1
+        # Keep sliding in the same direction until reaching dry ground or an obstacle.
+        while tile == "I":
+            next_row = row + row_step
+            next_col = col + col_step
+            if not (0 <= next_row < len(board) and 0 <= next_col < len(board[0])):
+                break
+            next_tile = board[next_row][next_col]
+            if next_tile == "#" or (next_tile == "E" and not game["has_key"]):
+                break
+            row, col = next_row, next_col
+            tile = next_tile
+            distance += 1
+        if distance > 1:
+            game["slide_distance"] = distance
         game["player"] = {"row": row, "col": col}
         game["moves"] += 1
         # collect the key and replace its square with a path
         if tile == "K":
             game["has_key"] = True
             board[row] = board[row].replace("K", ".")
+        if tile == "S":
+            game["gate_open"] = True
         # reaching the unlocked exit finishes the game
         if tile == "E":
-            # keep level 2 scores separate from existing level 1 scores
-            filename = SCORES_FILE
-            if game["level"] == 2:
-                filename = SCORES_FILE.replace(".txt", "-2.txt")
             # a means append; with closes the file automatically
-            with open(filename, "a") as file:
+            with open(score_file(game["level"]), "a") as file:
                 # save the number as text followed by a new line
                 file.write(str(game["moves"]) + "\n")
             game["completed"] = True
@@ -174,15 +207,11 @@ def move():
 def scores():
     scores = []
     # read each level separately so their results are ranked fairly
-    for level in [1, 2]:
-        filename = SCORES_FILE
-        if level == 2:
-            filename = SCORES_FILE.replace(".txt", "-2.txt")
-
+    for level in LEVELS:
         moves = []
         try:
             # each line holds one finished games move count
-            with open(filename) as file:
+            with open(score_file(level)) as file:
                 for line in file:
                     moves.append(int(line))
         except FileNotFoundError:

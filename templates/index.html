@@ -38,6 +38,8 @@
         <button type="button" data-level="1">Level 1 · Walkway</button>
         <button type="button" data-level="2">Level 2 · Garden</button>
         <button type="button" data-level="3">Level 3 · Store</button>
+        <button type="button" data-level="4">Level 4 · Park Crossing</button>
+        <button type="button" data-level="5">Level 5 · Ice Crossing</button>
       </section>
       <section
         id="instructions"
@@ -69,6 +71,7 @@
         </div>
         <p id="game-status" role="status">Select Play Game to begin.</p>
         <button id="next-level-btn" type="button" hidden>Next level</button>
+        <button id="final-scores-btn" type="button" hidden>View high scores</button>
         <div id="game-board" aria-label="Game board">
           <p class="board-intro">
             <span aria-hidden="true">🔒</span>
@@ -79,6 +82,9 @@
           <li><span aria-hidden="true">🌿</span> Hedge</li>
           <li><span aria-hidden="true">🗝</span> Key</li>
           <li><span aria-hidden="true">🔒 / 🚪</span> Exit</li>
+          <li id="switch-legend" hidden><span aria-hidden="true">🔘</span> Switch</li>
+          <li id="gate-legend" hidden><span aria-hidden="true">🚧 / ↔</span> Gate</li>
+          <li id="ice-legend" hidden><span aria-hidden="true">❄️</span> Ice</li>
         </ul>
         <div class="controls">
           <button type="button" data-direction="up" aria-label="Move up">
@@ -105,11 +111,26 @@
         aria-label="High scores"
         hidden>
 
-        <h2>🏆 High scores</h2>
+        <header class="scores-header">
+          <h2>High scores</h2>
+          <p>Fewest moves wins.</p>
+        </header>
+        <div class="score-filters" role="group" aria-label="Filter scores by level">
+          <button type="button" data-score-level="1" data-name="Neighborhood Walkway" aria-pressed="true">Level 1</button>
+          <button type="button" data-score-level="2" data-name="Community Garden" aria-pressed="false">Level 2</button>
+          <button type="button" data-score-level="3" data-name="Grocery Store" aria-pressed="false">Level 3</button>
+          <button type="button" data-score-level="4" data-name="Park Crossing" aria-pressed="false">Level 4</button>
+          <button type="button" data-score-level="5" data-name="Ice Crossing" aria-pressed="false">Level 5</button>
+        </div>
+        <div class="score-summary">
+          <div>
+            <h3 id="scores-level-name">Neighborhood Walkway</h3>
+            <p id="scores-best" hidden></p>
+          </div>
+          <button id="scores-play-btn" type="button">Play Level 1</button>
+        </div>
         <p id="scores-status" role="status"></p>
-        <ol id="scores-list" aria-live="polite">
-          <li>Finish a quest, then check your best runs.</li>
-        </ol>
+        <ol id="scores-list" role="list" aria-label="Ranked runs" hidden></ol>
       </section>
     </main>
   </body>
