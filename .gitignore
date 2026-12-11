@@ -2,3 +2,11 @@
 __pycache__/
 *.pyc
 .DS_Store
+data/scores.txt
+
+/FRONTEND_HANDOFF.md
+/outputs/
+
+data/scores-*.txt
+
+/Tile Quest Project Tracker.xlsx
